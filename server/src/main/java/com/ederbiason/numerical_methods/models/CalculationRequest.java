@@ -1,12 +1,11 @@
 package com.ederbiason.numerical_methods.models;
 
-import lombok.Data;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import lombok.Data;
 
 @Data
 public class CalculationRequest {
-
     @NotBlank(message = "A expressão da função não pode ser vazia.")
     private String expression;
 
@@ -20,5 +19,5 @@ public class CalculationRequest {
     private Double precision;
 
     @NotNull(message = "É necessário especificar o método de cálculo.")
-    private MethodType method; // <- AQUI ESTÁ A MÁGICA
+    private MethodType method;
 }
