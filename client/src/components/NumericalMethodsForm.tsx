@@ -7,6 +7,13 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Target } from "lucide-react"
@@ -35,6 +42,28 @@ export function NumericalMethodsForm() {
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                     <FormField
                         control={form.control}
+                        name="method"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Método Numérico</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl className="w-full">
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Selecione o método numérico que deseja calcular" />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="BISECTION">Bissecção</SelectItem>
+                                        <SelectItem value="NEWTON">Newton</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+
+                    <FormField
+                        control={form.control}
                         name="expression"
                         render={({ field }) => (
                             <FormItem>
@@ -50,7 +79,7 @@ export function NumericalMethodsForm() {
                     <div className="flex items-center gap-5">
                         <FormField
                             control={form.control}
-                            name="expression"
+                            name="intervalStart"
                             render={({ field }) => (
                                 <FormItem className="w-full">
                                     <FormLabel>Início do Intervalo (a)</FormLabel>
@@ -64,7 +93,7 @@ export function NumericalMethodsForm() {
 
                         <FormField
                             control={form.control}
-                            name="expression"
+                            name="intervalEnd"
                             render={({ field }) => (
                                 <FormItem className="w-full">
                                     <FormLabel>Fim do Intervalo (b)</FormLabel>
@@ -79,7 +108,7 @@ export function NumericalMethodsForm() {
 
                     <FormField
                         control={form.control}
-                        name="expression"
+                        name="precision"
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Precisão</FormLabel>
