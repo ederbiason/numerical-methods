@@ -1,5 +1,4 @@
 package com.ederbiason.numerical_methods.models;
 
-public class BisectionResponse {
-    
+public class CalculationResponse {
 }
