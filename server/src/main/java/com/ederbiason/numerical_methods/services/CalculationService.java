@@ -64,7 +64,7 @@ public class CalculationService {
         double mid = 0;
         double fM;
 
-        while ((b - a) / 2.0 > precision) {
+        while ((b - a) > precision) {
             mid = (a + b) / 2.0;
             fM = expression.setVariable("x", mid).evaluate();
 
