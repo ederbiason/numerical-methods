@@ -71,7 +71,7 @@ public class CalculationService {
             if (Math.abs(fM) <= precision) {
                 a = b = mid;
                 iterations++;
-                double erro = Math.min((b - a) / 2.0, Math.abs(fM));
+                double erro = Math.min((b - a), Math.abs(fM));
                 return new RootResult(mid, a, b, iterations, erro);
             }
 
@@ -87,7 +87,7 @@ public class CalculationService {
 
         mid = (a + b) / 2.0;
         fM  = expression.setVariable("x", mid).evaluate();
-        double erroFinal = Math.min((b - a) / 2.0, Math.abs(fM));
+        double erroFinal = Math.min((b - a), Math.abs(fM));
 
         return new RootResult(mid, a, b, iterations, erroFinal);
     }
