@@ -13,7 +13,7 @@ export function App() {
           <h1 className="text-4xl font-bold">Métodos Numéricos</h1>
         </div>
         <p className="font-semibold text-zinc-500">
-          Sistema para cálculo de raízes de funções
+          Sistema para diferente tipos de cálculo numérico 
         </p>
       </div>
 
