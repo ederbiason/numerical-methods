@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-public class CalculationRequest {
+public class BisectionRequest implements CalculationRequestInterface {
     @NotBlank(message = "A expressão da função não pode ser vazia.")
     private String expression;
 
@@ -20,4 +20,9 @@ public class CalculationRequest {
 
     @NotNull(message = "É necessário especificar o método de cálculo.")
     private MethodType method;
+
+    @Override
+    public MethodType getMethodType() {
+        return MethodType.BISECTION;
+    }
 }

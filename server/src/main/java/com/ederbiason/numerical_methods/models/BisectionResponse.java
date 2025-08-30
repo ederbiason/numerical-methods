@@ -9,7 +9,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class CalculationResponse {
+public class BisectionResponse {
     private List<RootResult> roots;
     private String methodUsed;
     private String message;

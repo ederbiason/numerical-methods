@@ -1,7 +1,7 @@
 package com.ederbiason.numerical_methods.services;
 
-import com.ederbiason.numerical_methods.models.CalculationRequest;
-import com.ederbiason.numerical_methods.models.CalculationResponse;
+import com.ederbiason.numerical_methods.models.BisectionRequest;
+import com.ederbiason.numerical_methods.models.BisectionResponse;
 import com.ederbiason.numerical_methods.models.RootResult;
 import net.objecthunter.exp4j.Expression;
 import net.objecthunter.exp4j.ExpressionBuilder;
@@ -11,8 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class CalculationService {
-    public CalculationResponse findAllRoots(CalculationRequest request) {
+public class BisectionService {
+    public BisectionResponse findAllRoots(BisectionRequest request) {
         List<RootResult> foundRoots = new ArrayList<>();
 
         String functionExpression = request.getExpression();
@@ -46,7 +46,7 @@ public class CalculationService {
 
         String message = "Foram encontradas " + foundRoots.size() + " raízes no intervalo [" + initialA + ", " + initialB + "].";
 
-        return new CalculationResponse(foundRoots, request.getMethod().toString(), message);
+        return new BisectionResponse(foundRoots, request.getMethod().toString(), message);
     }
 
     private RootResult performBisectionOnInterval(Expression expression, double a, double b, double precision) {
@@ -90,20 +90,5 @@ public class CalculationService {
         double erroFinal = Math.min((b - a), Math.abs(fM));
 
         return new RootResult(mid, a, b, iterations, erroFinal);
-    }
-
-    private double[] backSubstitution(double[][] mat) {
-        int n = mat.length;
-        double[] x = new double[n];
-
-        for (int i = n - 1; i >= 0; i--) {
-            double sum = 0.0;
-            for (int j = i + 1; j < n; j++) {
-                sum += mat[i][j] * x[j];
-            }
-            x[i] = (mat[i][n] - sum) / mat[i][i];
-        }
-
-        return x;
     }
 }
