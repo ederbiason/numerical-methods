@@ -12,5 +12,8 @@ import java.util.List;
 public class GaussResponse {
     private List<Double> solution;
     private double[][] finalMatrix;
-    private int steps;
+    private double[][] L;
+    private double[][] U;
+    private double[][] P;
+    private List<double[][]> steps;
 }

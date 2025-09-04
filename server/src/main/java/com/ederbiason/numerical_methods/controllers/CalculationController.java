@@ -32,6 +32,7 @@ public class CalculationController {
 
     @PostMapping("/gauss")
     public ResponseEntity<GaussResponse> calculate(@Valid @RequestBody GaussRequest request) {
-        return null;
+        GaussResponse response = gaussService.solve(request);
+        return ResponseEntity.ok(response);
     }
 }
