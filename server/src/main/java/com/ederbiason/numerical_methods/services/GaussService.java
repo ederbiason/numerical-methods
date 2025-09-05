@@ -17,62 +17,70 @@ public class GaussService {
 
         double[][] P = identityMatrix(n);
         double[][] L = identityMatrix(n);
-        double[][] U = copyMatrix(matrix);
+        double[][] U_augmented = copyMatrix(matrix);
 
         List<double[][]> steps = new ArrayList<>();
-        steps.add(copyMatrix(U));
+        steps.add(copyMatrix(U_augmented));
 
         for (int k = 0; k < n - 1; k++) {
-            int maxRow = k;
-            double maxVal = Math.abs(U[k][k]);
-            for (int i = k + 1; i < n; i++) {
-                if (Math.abs(U[i][k]) > maxVal) {
-                    maxVal = Math.abs(U[i][k]);
-                    maxRow = i;
+            if (Math.abs(U_augmented[k][k]) < 1e-10) {
+                int pivotRow = -1;
+                for (int i = k + 1; i < n; i++) {
+                    if (Math.abs(U_augmented[i][k]) > 1e-10) {
+                        pivotRow = i;
+                        break;
+                    }
+                }
+
+                if (pivotRow != -1) {
+                    swapRows(U_augmented, k, pivotRow);
+                    swapRows(P, k, pivotRow);
+
+                    double[] tempL = new double[k];
+                    for (int j = 0; j < k; j++) {
+                        tempL[j] = L[k][j];
+                        L[k][j] = L[pivotRow][j];
+                        L[pivotRow][j] = tempL[j];
+                    }
+                    steps.add(copyMatrix(U_augmented));
+                } else {
+                    continue;
                 }
             }
 
-            if (maxRow != k) {
-                swapRows(U, k, maxRow);
-                swapRows(P, k, maxRow);
-
-                double[] tempL = new double[k];
-                for(int j = 0; j < k; j++) {
-                    tempL[j] = L[k][j];
-                    L[k][j] = L[maxRow][j];
-                    L[maxRow][j] = tempL[j];
-                }
-
-                steps.add(copyMatrix(U));
-            }
-
-            if (Math.abs(U[k][k]) < 1e-10) {
-                continue;
-            }
-
             for (int i = k + 1; i < n; i++) {
-                double factor = U[i][k] / U[k][k];
+                if (Math.abs(U_augmented[k][k]) < 1e-10) continue;
+
+                double factor = U_augmented[i][k] / U_augmented[k][k];
                 L[i][k] = factor;
 
                 for (int j = k; j < n + 1; j++) {
-                    U[i][j] -= factor * U[k][j];
+                    U_augmented[i][j] -= factor * U_augmented[k][j];
                 }
-                steps.add(copyMatrix(U));
+                steps.add(copyMatrix(U_augmented));
             }
         }
 
-        double[] solutionArray = backSubstitution(U);
+        double[] solutionArray = backSubstitution(U_augmented);
         List<Double> solution = new ArrayList<>();
-
-        int decimalPlaces = 4;
-        double factor = Math.pow(10, decimalPlaces);
-
+        int decimalPlaces = 8;
+        double roundFactor = Math.pow(10, decimalPlaces);
         for (double v : solutionArray) {
-            double roundedValue = Math.round(v * factor) / factor;
-            solution.add(roundedValue);
+            solution.add(Math.round(v * roundFactor) / roundFactor);
         }
 
-        return new GaussResponse(solution, U, L, U, P, steps);
+        double[][] uMatrix = new double[n][n];
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                uMatrix[i][j] = U_augmented[i][j];
+            }
+        }
+
+        cleanNegativeZeros(U_augmented);
+        cleanNegativeZeros(L);
+        cleanNegativeZeros(uMatrix);
+
+        return new GaussResponse(solution, U_augmented, L, uMatrix, P, steps);
     }
 
     private double[] backSubstitution(double[][] mat) {
@@ -83,7 +91,6 @@ public class GaussService {
             for (int j = i + 1; j < n; j++) {
                 sum += mat[i][j] * x[j];
             }
-
             if (Math.abs(mat[i][i]) < 1e-10) {
                 x[i] = Double.NaN;
             } else {
@@ -110,5 +117,15 @@ public class GaussService {
         double[] temp = matrix[row1];
         matrix[row1] = matrix[row2];
         matrix[row2] = temp;
+    }
+
+    private void cleanNegativeZeros(double[][] matrix) {
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 0; j < matrix[i].length; j++) {
+                if (matrix[i][j] == 0.0) {
+                    matrix[i][j] = 0.0;     
+                }
+            }
+        }
     }
 }
