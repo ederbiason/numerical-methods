@@ -20,7 +20,7 @@ public class GaussService {
         double[][] U_augmented = copyMatrix(matrix);
 
         List<double[][]> steps = new ArrayList<>();
-        steps.add(copyMatrix(U_augmented));
+        steps.add(copyMatrix(U_augmented)); 
 
         for (int k = 0; k < n - 1; k++) {
             if (Math.abs(U_augmented[k][k]) < 1e-10) {
@@ -57,8 +57,9 @@ public class GaussService {
                 for (int j = k; j < n + 1; j++) {
                     U_augmented[i][j] -= factor * U_augmented[k][j];
                 }
-                steps.add(copyMatrix(U_augmented));
             }
+
+            steps.add(copyMatrix(U_augmented));
         }
 
         double[] solutionArray = backSubstitution(U_augmented);
@@ -71,16 +72,21 @@ public class GaussService {
 
         double[][] uMatrix = new double[n][n];
         for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                uMatrix[i][j] = U_augmented[i][j];
-            }
+            System.arraycopy(U_augmented[i], 0, uMatrix[i], 0, n);
+        }
+
+        double[][] lMatrixForResponse;
+        if (!isIdentity(P)) {
+            lMatrixForResponse = matrixMultiply(P, L);
+        } else {
+            lMatrixForResponse = L;
         }
 
         cleanNegativeZeros(U_augmented);
-        cleanNegativeZeros(L);
+        cleanNegativeZeros(lMatrixForResponse);
         cleanNegativeZeros(uMatrix);
 
-        return new GaussResponse(solution, U_augmented, L, uMatrix, P, steps);
+        return new GaussResponse(solution, U_augmented, lMatrixForResponse, uMatrix, P, steps);
     }
 
     private double[] backSubstitution(double[][] mat) {
@@ -123,9 +129,41 @@ public class GaussService {
         for (int i = 0; i < matrix.length; i++) {
             for (int j = 0; j < matrix[i].length; j++) {
                 if (matrix[i][j] == 0.0) {
-                    matrix[i][j] = 0.0;     
+                    matrix[i][j] = 0.0;
                 }
             }
         }
+    }
+
+    /**
+     * NOVO: Verifica se uma matriz é a matriz identidade.
+     */
+    private boolean isIdentity(double[][] matrix) {
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 0; j < matrix[i].length; j++) {
+                if ((i == j && matrix[i][j] != 1.0) || (i != j && matrix[i][j] != 0.0)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * NOVO: Multiplica duas matrizes (A * B).
+     */
+    private double[][] matrixMultiply(double[][] A, double[][] B) {
+        int rowsA = A.length;
+        int colsA = A[0].length;
+        int colsB = B[0].length;
+        double[][] C = new double[rowsA][colsB];
+        for (int i = 0; i < rowsA; i++) {
+            for (int j = 0; j < colsB; j++) {
+                for (int k = 0; k < colsA; k++) {
+                    C[i][j] += A[i][k] * B[k][j];
+                }
+            }
+        }
+        return C;
     }
 }
