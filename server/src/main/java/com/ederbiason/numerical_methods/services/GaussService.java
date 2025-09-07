@@ -20,7 +20,7 @@ public class GaussService {
         double[][] U_augmented = copyMatrix(matrix);
 
         List<double[][]> steps = new ArrayList<>();
-        steps.add(copyMatrix(U_augmented)); 
+        steps.add(copyMatrix(U_augmented));
 
         for (int k = 0; k < n - 1; k++) {
             if (Math.abs(U_augmented[k][k]) < 1e-10) {
@@ -135,9 +135,6 @@ public class GaussService {
         }
     }
 
-    /**
-     * NOVO: Verifica se uma matriz é a matriz identidade.
-     */
     private boolean isIdentity(double[][] matrix) {
         for (int i = 0; i < matrix.length; i++) {
             for (int j = 0; j < matrix[i].length; j++) {
@@ -149,9 +146,6 @@ public class GaussService {
         return true;
     }
 
-    /**
-     * NOVO: Multiplica duas matrizes (A * B).
-     */
     private double[][] matrixMultiply(double[][] A, double[][] B) {
         int rowsA = A.length;
         int colsA = A[0].length;
