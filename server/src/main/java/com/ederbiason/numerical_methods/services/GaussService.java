@@ -36,11 +36,10 @@ public class GaussService {
                     swapRows(U_augmented, k, pivotRow);
                     swapRows(P, k, pivotRow);
 
-                    double[] tempL = new double[k];
                     for (int j = 0; j < k; j++) {
-                        tempL[j] = L[k][j];
+                        double temp = L[k][j];
                         L[k][j] = L[pivotRow][j];
-                        L[pivotRow][j] = tempL[j];
+                        L[pivotRow][j] = temp;
                     }
                     steps.add(copyMatrix(U_augmented));
                 } else {
@@ -58,7 +57,6 @@ public class GaussService {
                     U_augmented[i][j] -= factor * U_augmented[k][j];
                 }
             }
-
             steps.add(copyMatrix(U_augmented));
         }
 
@@ -75,18 +73,12 @@ public class GaussService {
             System.arraycopy(U_augmented[i], 0, uMatrix[i], 0, n);
         }
 
-        double[][] lMatrixForResponse;
-        if (!isIdentity(P)) {
-            lMatrixForResponse = matrixMultiply(P, L);
-        } else {
-            lMatrixForResponse = L;
-        }
 
         cleanNegativeZeros(U_augmented);
-        cleanNegativeZeros(lMatrixForResponse);
+        cleanNegativeZeros(L);
         cleanNegativeZeros(uMatrix);
 
-        return new GaussResponse(solution, U_augmented, lMatrixForResponse, uMatrix, P, steps);
+        return new GaussResponse(solution, U_augmented, L, uMatrix, P, steps);
     }
 
     private double[] backSubstitution(double[][] mat) {
@@ -133,31 +125,5 @@ public class GaussService {
                 }
             }
         }
-    }
-
-    private boolean isIdentity(double[][] matrix) {
-        for (int i = 0; i < matrix.length; i++) {
-            for (int j = 0; j < matrix[i].length; j++) {
-                if ((i == j && matrix[i][j] != 1.0) || (i != j && matrix[i][j] != 0.0)) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
-    private double[][] matrixMultiply(double[][] A, double[][] B) {
-        int rowsA = A.length;
-        int colsA = A[0].length;
-        int colsB = B[0].length;
-        double[][] C = new double[rowsA][colsB];
-        for (int i = 0; i < rowsA; i++) {
-            for (int j = 0; j < colsB; j++) {
-                for (int k = 0; k < colsA; k++) {
-                    C[i][j] += A[i][k] * B[k][j];
-                }
-            }
-        }
-        return C;
     }
 }
